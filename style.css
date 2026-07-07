@@ -194,6 +194,23 @@ kbd {
   opacity: 0.85;
 }
 
+/* ---- Skin selector ---- */
+#skin-select {
+  background: var(--kbd-bg);
+  color: var(--text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  width: 100%;
+}
+
+#skin-select:focus {
+  outline: 1px solid var(--accent);
+}
+
 /* ---- Theme toggle ---- */
 #theme-toggle {
   background: transparent;
