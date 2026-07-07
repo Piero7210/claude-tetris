@@ -50,8 +50,20 @@ const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
+const resumeBtn = document.getElementById('resume-btn');
+const pauseExtra = document.getElementById('pause-extra');
+const controlsBtn = document.getElementById('controls-btn');
+const menuControls = document.getElementById('menu-controls');
+const startLevelSelect = document.getElementById('start-level');
 
-let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId, lightMode;
+let board, current, next, score, lines, level, baseLevel, paused, gameOver, lastTime, dropAccum, dropInterval, animId, lightMode;
+
+let startLevel = 1;
+try {
+  const stored = parseInt(localStorage.getItem('tetris.startLevel'), 10);
+  if (stored >= 1 && stored <= 10) startLevel = stored;
+} catch (e) { /* localStorage no disponible */ }
+startLevelSelect.value = String(startLevel);
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
@@ -117,7 +129,7 @@ function clearLines() {
   if (cleared) {
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
-    level = Math.floor(lines / 10) + 1;
+    level = baseLevel + Math.floor(lines / 10);
     dropInterval = Math.max(100, 1000 - (level - 1) * 90);
     updateHUD();
   }
@@ -234,6 +246,8 @@ function endGame() {
   cancelAnimationFrame(animId);
   overlayTitle.textContent = 'GAME OVER';
   overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
+  resumeBtn.classList.add('hidden');
+  pauseExtra.classList.add('hidden');
   overlay.classList.remove('hidden');
 }
 
@@ -241,12 +255,17 @@ function togglePause() {
   if (gameOver) return;
   paused = !paused;
   if (!paused) {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    overlay.classList.add('hidden');
     lastTime = performance.now();
-    loop(lastTime);
+    animId = requestAnimationFrame(loop);
   } else {
     cancelAnimationFrame(animId);
     overlayTitle.textContent = 'PAUSA';
     overlayScore.textContent = '';
+    resumeBtn.classList.remove('hidden');
+    pauseExtra.classList.remove('hidden');
+    menuControls.classList.add('hidden');
     overlay.classList.remove('hidden');
   }
 }
@@ -271,11 +290,12 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
-  level = 1;
+  baseLevel = startLevel; // se fija al iniciar: cambiar el selector solo afecta la próxima partida
+  level = baseLevel;
   paused = false;
   gameOver = false;
   lightMode = document.body.classList.contains('light-mode');
-  dropInterval = 1000;
+  dropInterval = Math.max(100, 1000 - (level - 1) * 90);
   dropAccum = 0;
   lastTime = performance.now();
   next = randomPiece();
@@ -287,8 +307,11 @@ function init() {
 }
 
 document.addEventListener('keydown', e => {
-  if (e.code === 'KeyP') { togglePause(); return; }
-  if (paused || gameOver) return;
+  if (e.code === 'KeyP' || e.code === 'Escape') { togglePause(); return; }
+  if (paused || gameOver) {
+    if (e.code === 'Space') e.preventDefault(); // sin scroll ni activar botones del menú
+    return;
+  }
   switch (e.code) {
     case 'ArrowLeft':
       if (!collide(current.shape, current.x - 1, current.y)) current.x--;
@@ -311,7 +334,29 @@ document.addEventListener('keydown', e => {
   updateHUD();
 });
 
-restartBtn.addEventListener('click', init);
+restartBtn.addEventListener('click', () => {
+  restartBtn.blur();
+  init();
+});
+
+resumeBtn.addEventListener('click', () => {
+  resumeBtn.blur();
+  togglePause();
+});
+
+controlsBtn.addEventListener('click', () => {
+  controlsBtn.blur();
+  menuControls.classList.toggle('hidden');
+});
+
+startLevelSelect.addEventListener('change', () => {
+  const v = parseInt(startLevelSelect.value, 10);
+  startLevel = v >= 1 && v <= 10 ? v : 1;
+  try {
+    localStorage.setItem('tetris.startLevel', String(startLevel));
+  } catch (e) { /* localStorage no disponible */ }
+  startLevelSelect.blur();
+});
 
 const themeToggle = document.getElementById('theme-toggle');
 themeToggle.addEventListener('click', () => {

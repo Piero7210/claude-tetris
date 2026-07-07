@@ -194,6 +194,69 @@ kbd {
   opacity: 0.85;
 }
 
+/* ---- Menú de pausa ---- */
+#resume-btn.hidden,
+#pause-extra.hidden,
+#menu-controls.hidden {
+  display: none;
+}
+
+#restart-btn,
+.menu-btn {
+  width: 190px;
+}
+
+.menu-btn {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 9px 0;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.menu-btn:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+#pause-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+
+#menu-controls {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 14px;
+  text-align: left;
+}
+
+.level-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+#start-level {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 14px;
+  cursor: pointer;
+}
+
 /* ---- Theme toggle ---- */
 #theme-toggle {
   background: transparent;
